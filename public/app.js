@@ -260,7 +260,8 @@ async function refresh() { try { setState(await call('GET', '/api/durum')); } ca
   setState(await call('GET', '/api/durum'));
   await loadPrinters();
   if (!S.ayarlar.yazici) {
-    const guess = printers.find((p) => /xp|xprinter|480|label|etiket|tsc|tspl/i.test(p.ad + ' ' + p.surucu));
+    const guess = printers.find((p) => /xprinter|xp-|480|490|label|etiket|tsc|tspl/i.test(p.ad + ' ' + p.surucu))
+      || printers.find((p) => /^USB/i.test(p.port || ''));
     if (guess) {
       setState(await call('PUT', '/api/ayarlar', { yazici: guess.ad }));
       toast(`Yazıcı seçildi: ${guess.ad}`);
