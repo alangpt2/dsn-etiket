@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DSN Etiket</title>
+<link rel="icon" href="simge.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">DSN</span><div><b>Etiket</b><small id="surum"></small></div></div>
+  <div class="printer" id="yaziciDurum" title="Seçili yazıcı"></div>
+  <button class="btn ghost" id="ayarlarBtn">⚙ Ayarlar</button>
+</header>
+
+<main>
+  <section class="card form">
+    <h2 id="formBaslik">Yeni Etiket</h2>
+    <form id="form" autocomplete="off">
+      <label class="field"><span>Ürün adı</span>
+        <input id="ad" list="adlar" placeholder="IPHONE - 15 128 GB" maxlength="120" required autofocus>
+        <datalist id="adlar"></datalist>
+      </label>
+      <div class="row">
+        <label class="field"><span>Fiyat (TL)</span><input id="fiyat" inputmode="decimal" placeholder="65000" required></label>
+        <label class="field small"><span>Adet</span><input id="adet" type="number" min="1" max="500" value="1"></label>
+      </div>
+      <label class="field"><span>Barkod kodu</span>
+        <div class="kodRow"><input id="kod" placeholder="otomatik"><small id="kodNot">Boş bırakırsan sıradaki kod verilir</small></div>
+      </label>
+      <div class="actions">
+        <button class="btn primary big" id="yazdirBtn" type="submit">🖨 Kaydet ve Yazdır</button>
+        <button class="btn ghost" id="iptalBtn" type="button" hidden>Vazgeç</button>
+      </div>
+    </form>
+    <div class="previewWrap">
+      <div class="previewHead"><span>Önizleme</span><small id="olcu"></small></div>
+      <div class="preview"><canvas id="onizleme"></canvas></div>
+      <small class="hint">Yazıcıya birebir bu görüntü gider.</small>
+    </div>
+  </section>
+
+  <section class="card list">
+    <div class="listHead">
+      <h2>Kayıtlar <small id="sayi"></small></h2>
+      <input id="ara" placeholder="🔍 Ara veya barkod okut…">
+    </div>
+    <div class="tableWrap">
+      <table>
+        <thead><tr><th>Kod</th><th>Ürün</th><th class="r">Fiyat</th><th>Tarih</th><th></th></tr></thead>
+        <tbody id="liste"></tbody>
+      </table>
+      <div class="empty" id="bos" hidden>Henüz etiket yok. Soldan ilk etiketini oluştur.</div>
+    </div>
+  </section>
+</main>
+
+<dialog id="ayarlar">
+  <form method="dialog" id="ayarForm">
+    <h2>Ayarlar</h2>
+    <div class="grid">
+      <fieldset>
+        <legend>Yazıcı</legend>
+        <label class="field"><span>Yazıcı</span>
+          <div class="kodRow"><select name="yazici" id="yaziciSec"></select><button class="btn ghost" type="button" id="yenileBtn" title="Yazıcıları yenile">↻</button></div>
+        </label>
+        <label class="field"><span>Yazdırma yöntemi</span>
+          <select name="yontem">
+            <option value="ham">Doğrudan (TSPL) — önerilen</option>
+            <option value="gdi">Windows sürücüsü üzerinden</option>
+          </select>
+        </label>
+        <div class="row">
+          <label class="field"><span>Koyuluk (0-15)</span><input name="koyuluk" type="number" min="0" max="15"></label>
+          <label class="field"><span>Hız (1-6)</span><input name="hiz" type="number" min="1" max="6"></label>
+        </div>
+        <label class="check"><input type="checkbox" name="ters"> Etiketi 180° çevir (ters basıyorsa)</label>
+        <label class="check"><input type="checkbox" name="tersRenk"> Renkleri ters çevir (etiket simsiyah çıkıyorsa)</label>
+        <div class="actions">
+          <button class="btn ghost" type="button" id="testBtn">Test etiketi bas</button>
+          <button class="btn ghost" type="button" id="kalibBtn" title="Yazıcı etiket boşluğunu yeniden ölçer, birkaç boş etiket ilerletir">Kağıdı tanıt (kalibrasyon)</button>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Etiket ölçüsü</legend>
+        <div class="row">
+          <label class="field"><span>Genişlik (mm)</span><input name="genislikMm" type="number" step="0.5" min="10" max="110"></label>
+          <label class="field"><span>Yükseklik (mm)</span><input name="yukseklikMm" type="number" step="0.5" min="10" max="300"></label>
+          <label class="field"><span>Boşluk (mm)</span><input name="bosluMm" type="number" step="0.5" min="0" max="20"></label>
+        </div>
+        <div class="row">
+          <label class="field"><span>Sağa kaydır (mm)</span><input name="kaydirXMm" type="number" step="0.5" min="-20" max="20"></label>
+          <label class="field"><span>Aşağı kaydır (mm)</span><input name="kaydirYMm" type="number" step="0.5" min="-20" max="20"></label>
+        </div>
+        <legend class="sub">Etiket içeriği</legend>
+        <label class="field"><span>Başlık (firma adı)</span><input name="baslik" maxlength="40"></label>
+        <div class="row">
+          <label class="field"><span>Kod ön eki</span><input name="onEk" maxlength="8"></label>
+          <label class="field"><span>Basamak</span><input name="basamak" type="number" min="1" max="8"></label>
+          <label class="field"><span>Sıradaki no</span><input name="siradaki" type="number" min="1"></label>
+        </div>
+        <label class="check"><input type="checkbox" name="buyukHarf"> Ürün adını BÜYÜK HARF yap</label>
+        <label class="check"><input type="checkbox" name="binlikAyirici"> Fiyatta binlik ayırıcı (65.000 TL)</label>
+      </fieldset>
+    </div>
+    <div class="actions end">
+      <button class="btn ghost" type="button" id="kapatAyar">Kapat</button>
+      <button class="btn primary" id="kaydetAyar" value="save">Kaydet</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast"></div>
+<script type="module" src="app.js"></script>
+</body>
+</html>

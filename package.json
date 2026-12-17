@@ -1,0 +1,14 @@
+{
+  "name": "dsn-etiket",
+  "productName": "DSN Etiket",
+  "version": "1.0.0",
+  "description": "DSN Teknoloji - barkodlu fiyat etiketi yazdırma (Xprinter XP-480B, TSPL)",
+  "type": "module",
+  "private": true,
+  "repo": "alangpt2/dsn-etiket",
+  "scripts": {
+    "start": "node baslat.mjs",
+    "server": "node server.mjs"
+  },
+  "engines": { "node": ">=22" }
+}
